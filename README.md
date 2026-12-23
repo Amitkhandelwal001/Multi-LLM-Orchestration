@@ -63,6 +63,10 @@ Or, if you are developing and want it to restart automatically on changes:
 npm run dev
 ```
 
+## Spending Limits
+
+To protect your OpenAI credits, the app limits the number of questions per day, the question length, and the length of each OpenAI answer. You can change the numbers in `services/limits.js`. The daily count is stored in `.usage.json` on your machine, so it does not cover other uses of the same API key.
+
 ## Screenshots
 
 ### Initial Responses (OpenAI & OpenRouter)

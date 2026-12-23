@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import { getOpenAIResponse } from "./services/openai.js";
 import { getOpenRouterResponse } from "./services/openrouter.js";
 import { evaluateResponses } from "./services/open-ai-evaluator.js";
+import { LIMITS, useOneQuestion } from "./services/limits.js";
 
 dotenv.config();
 
@@ -33,6 +34,28 @@ async function askModel(name, getResponse, question) {
 }
 
 rl.question("Enter your question:\n> ", async (question) => {
+
+    if (!question.trim()) {
+        console.log("\n❌ Please type a question.");
+        rl.close();
+        return;
+    }
+
+    if (question.length > LIMITS.questionChars) {
+        console.log(`\n❌ Question is too long (max ${LIMITS.questionChars} characters).`);
+        rl.close();
+        return;
+    }
+
+    const questionsLeft = useOneQuestion();
+
+    if (questionsLeft === null) {
+        console.log(`\n❌ Daily limit of ${LIMITS.questionsPerDay} questions reached. Try again tomorrow, or change it in services/limits.js.`);
+        rl.close();
+        return;
+    }
+
+    console.log(`\n📊 Questions left today: ${questionsLeft}`);
 
     console.log("\n🤖 Asking OpenAI...");
     console.log("🤖 Asking OpenRouter...\n");

@@ -1,6 +1,8 @@
 import OpenAI from "openai";
 import dotenv from "dotenv";
 
+import { LIMITS } from "./limits.js";
+
 dotenv.config();
 
 const client = new OpenAI({
@@ -10,7 +12,7 @@ const client = new OpenAI({
 export async function evaluateResponses(question, answers) {
     try {
         const responses = answers
-            .map(({ name, text }) => `-----------------------------\n${name} Response:\n${text}`)
+            .map(({ name, text }) => `-----------------------------\n${name} Response:\n${text.slice(0, LIMITS.evaluatorInputChars)}`)
             .join("\n\n");
 
         const task = answers.length > 1
@@ -41,6 +43,7 @@ ${task}
 
         const response = await client.chat.completions.create({
             model: "gpt-4.1",
+            max_completion_tokens: LIMITS.finalAnswerTokens,
             messages: [
                 {
                     role: "user",
@@ -49,7 +52,11 @@ ${task}
             ],
         });
 
-        return response.choices[0].message.content;
+        const { message, finish_reason } = response.choices[0];
+
+        return finish_reason === "length"
+            ? `${message.content}\n\n⚠️  Answer cut off at the ${LIMITS.finalAnswerTokens}-token limit (services/limits.js).`
+            : message.content;
 
     } catch (error) {
         console.error("Evaluator Error:", error.message);
