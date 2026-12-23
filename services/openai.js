@@ -8,16 +8,14 @@ const client = new OpenAI({
 });
 
 export async function getOpenAIResponse(prompt) {
-    try {
-        const response = await client.responses.create({
-            model: "gpt-4.1-mini",
-            input: prompt,
-        });
+    const response = await client.responses.create({
+        model: "gpt-4.1-mini",
+        input: prompt,
+    });
 
-        return response.output_text;
-
-    } catch (error) {
-        console.error("❌ OpenAI Error:", error.message);
-        return null;
+    if (!response.output_text) {
+        throw new Error("Empty response from model");
     }
+
+    return response.output_text;
 }

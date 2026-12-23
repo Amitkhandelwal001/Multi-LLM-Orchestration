@@ -19,7 +19,7 @@ This project is **CLI-based**. It runs entirely in the terminal using Node.js. I
 The project uses the following providers and models:
 
 1. **OpenAI**: Uses the `gpt-4.1-mini` model to generate the first initial response.
-2. **OpenRouter**: Uses the `deepseek/deepseek-chat-v3-0324` model to generate the second initial response.
+2. **OpenRouter**: Uses the `nvidia/nemotron-3.5-super-vl:free` model to generate the second initial response.
 3. **OpenAI Evaluator**: Uses the `gpt-4.1` model as the expert evaluator to synthesize the final answer.
 
 ## Self-Consistency Flow Implementation

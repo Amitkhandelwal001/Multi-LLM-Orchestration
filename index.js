@@ -18,47 +18,50 @@ console.log("=======================================");
 console.log("     Multi-LLM Orchestration CLI");
 console.log("=======================================\n");
 
+// Returns { name, text }, or null if the model failed
+async function askModel(name, getResponse, question) {
+    try {
+        const text = await getResponse(question);
+        console.log(`========== ${name} ==========\n`);
+        console.log(text);
+        console.log("\n============================\n");
+        return { name, text };
+    } catch (error) {
+        console.log(`❌ ${name} request failed: ${error.message}\n`);
+        return null;
+    }
+}
+
 rl.question("Enter your question:\n> ", async (question) => {
 
     console.log("\n🤖 Asking OpenAI...");
     console.log("🤖 Asking OpenRouter...\n");
 
-    // Run both models in parallel
-    const results = await Promise.allSettled([
-        getOpenAIResponse(question),
-        getOpenRouterResponse(question),
+    // Run both models in parallel, printing each answer as soon as it arrives
+    const results = await Promise.all([
+        askModel("OpenAI", getOpenAIResponse, question),
+        askModel("OpenRouter", getOpenRouterResponse, question),
     ]);
 
-    const openAIAnswer =
-        results[0].status === "fulfilled"
-            ? results[0].value
-            : "❌ OpenAI request failed.";
+    const answers = results.filter((result) => result !== null);
 
-    const openRouterAnswer =
-        results[1].status === "fulfilled"
-            ? results[1].value
-            : "❌ OpenRouter request failed.";
+    if (answers.length === 0) {
+        console.log("❌ Both models failed, so there is nothing to evaluate.");
+        process.exitCode = 1;
+        rl.close();
+        return;
+    }
 
-    console.log("========== OpenAI ==========\n");
-    console.log(openAIAnswer);
-
-    console.log("\n============================\n");
-
-    console.log("========== OpenRouter ==========\n");
-    console.log(openRouterAnswer);
-
-    console.log("\n============================\n");
+    if (answers.length === 1) {
+        console.log(`⚠️  Only ${answers[0].name} answered, so the final answer uses that response alone.\n`);
+    }
 
     console.log("🧠 Evaluating responses...\n");
 
-    const finalAnswer = await evaluateResponses(
-        question,
-        openAIAnswer,
-        openRouterAnswer
-    );
+    const finalAnswer = await evaluateResponses(question, answers);
 
     console.log("========== Final Synthesized Answer ==========\n");
-    console.log(finalAnswer);
+    console.log(finalAnswer ?? "❌ Evaluation failed. See the individual answers above.");
 
     console.log("\n==============================================");
 

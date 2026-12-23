@@ -7,32 +7,36 @@ const client = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
 });
 
-export async function evaluateResponses(question, openAIResponse, openRouterResponse) {
+export async function evaluateResponses(question, answers) {
     try {
+        const responses = answers
+            .map(({ name, text }) => `-----------------------------\n${name} Response:\n${text}`)
+            .join("\n\n");
+
+        const task = answers.length > 1
+            ? `1. Compare both responses.
+2. Identify the strengths and weaknesses of each and see deeply .
+3. Create ONE new response that combines the best parts of both.
+4. Do NOT simply copy one response, give an organised response .
+5. Return ONLY the final synthesized answer.`
+            : `1. Identify the strengths and weaknesses of the response.
+2. Create ONE improved, organised response.
+3. Return ONLY the final answer.`;
+
         const prompt = `
-You are an expert AI evaluator that can check both the output and give a good opinion.
+You are an expert AI evaluator that can check model outputs and give a good opinion.
 
 A user asked the following question:
 
 "${question}"
 
-Here are two responses from different AI models.
+Here is what the AI models responded.
 
------------------------------
-OpenAI Response:
-${openAIResponse}
-
------------------------------
-OpenRouter Response:
-${openRouterResponse}
+${responses}
 
 Your task:
 
-1. Compare both responses.
-2. Identify the strengths and weaknesses of each and see deeply .
-3. Create ONE new response that combines the best parts of both.
-4. Do NOT simply copy one response, give an organised response .
-5. Return ONLY the final synthesized answer.
+${task}
 `;
 
         const response = await client.chat.completions.create({
