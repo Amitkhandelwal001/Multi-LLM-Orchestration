@@ -1,12 +1,4 @@
-import OpenAI from "openai";
-import dotenv from "dotenv";
-
-dotenv.config();
-
-const client = new OpenAI({
-    apiKey: process.env.OPENROUTER_API_KEY,
-    baseURL: "https://openrouter.ai/api/v1",
-});
+import { openrouter } from "./clients.js";
 
 // Free models can hang when they are busy, so give up after this long
 const TIMEOUT_MS = 45_000;
@@ -15,7 +7,7 @@ export async function getOpenRouterResponse(prompt) {
     const signal = AbortSignal.timeout(TIMEOUT_MS);
 
     try {
-        const response = await client.chat.completions.create(
+        const response = await openrouter.chat.completions.create(
             {
                 model: "nvidia/nemotron-3.5-super-vl:free",
                 messages: [

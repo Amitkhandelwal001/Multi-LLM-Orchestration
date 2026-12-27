@@ -1,12 +1,9 @@
 import readline from "readline";
-import dotenv from "dotenv";
 
 import { getOpenAIResponse } from "./services/openai.js";
 import { getOpenRouterResponse } from "./services/openrouter.js";
 import { evaluateResponses } from "./services/open-ai-evaluator.js";
 import { LIMITS, useOneQuestion } from "./services/limits.js";
-
-dotenv.config();
 
 const rl = readline.createInterface({
     input: process.stdin,

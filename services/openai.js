@@ -1,16 +1,8 @@
-import OpenAI from "openai";
-import dotenv from "dotenv";
-
+import { openai } from "./clients.js";
 import { LIMITS } from "./limits.js";
 
-dotenv.config();
-
-const client = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-});
-
 export async function getOpenAIResponse(prompt) {
-    const response = await client.responses.create({
+    const response = await openai.responses.create({
         model: "gpt-4.1-mini",
         input: prompt,
         max_output_tokens: LIMITS.answerTokens,

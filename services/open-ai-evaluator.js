@@ -1,13 +1,5 @@
-import OpenAI from "openai";
-import dotenv from "dotenv";
-
+import { openai } from "./clients.js";
 import { LIMITS } from "./limits.js";
-
-dotenv.config();
-
-const client = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-});
 
 export async function evaluateResponses(question, answers) {
     try {
@@ -41,7 +33,7 @@ Your task:
 ${task}
 `;
 
-        const response = await client.chat.completions.create({
+        const response = await openai.chat.completions.create({
             model: "gpt-4.1",
             max_completion_tokens: LIMITS.finalAnswerTokens,
             messages: [
