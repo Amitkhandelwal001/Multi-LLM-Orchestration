@@ -1,77 +1,131 @@
 # Multi-LLM Orchestration
 
-This project is a CLI application that orchestrates multiple Large Language Models (LLMs) to synthesize the best possible response using a self-consistency and evaluation flow.
+A command-line app that asks two Large Language Models (LLMs) the same question, then uses a third model to combine their answers into one better answer.
 
-## How the Project Works
+## Features
 
-The application prompts the user for a question and then queries multiple LLM providers in parallel. Once the initial responses are received, they are passed to a final evaluator model. The evaluator analyzes the initial responses, compares their strengths and weaknesses, and synthesizes a single, comprehensive final answer that combines the best parts of both. 
+- **Two models in parallel**: each answer is printed as soon as it arrives.
+- **One combined answer**: an evaluator model compares both answers and merges the best parts.
+- **Keeps working when a model fails**: the real error is shown, and the final answer uses the model that did respond.
+- **No endless waiting**: OpenRouter gets 45 seconds to respond.
+- **Spending limits**: daily question and answer length limits protect your OpenAI credits.
 
-## Architecture Flow
+## Architecture
 
-![Multi-LLM Orchestration CLI Architecture](./screenshots/architecture_diagram.png)
+```mermaid
+flowchart TD
+    A[Your question] --> B{Within the limits?}
+    B -- No --> X[Show a message and exit]
+    B -- Yes --> C[OpenAI<br/>gpt-4.1-mini]
+    B -- Yes --> D[OpenRouter<br/>Nemotron 3.5 Super VL, free]
+    C --> E[OpenAI evaluator<br/>gpt-4.1]
+    D --> E
+    E --> F[Final synthesized answer]
+```
 
-## CLI-Based Interface
+## Web App
 
-This project is **CLI-based**. It runs entirely in the terminal using Node.js. It leverages the built-in `readline` module to accept user input and prints the intermediate responses and the final synthesized answer directly to the console.
+There is also a chat website with login, saved chats and a choice of one or both agents. See [`web/README.md`](./web/README.md).
 
-## Models and Providers Used
+## Models Used
 
-The project uses the following providers and models:
+| Role | Provider | Model | Cost |
+|---|---|---|---|
+| First answer | OpenAI | `gpt-4.1-mini` | Paid |
+| Second answer | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` | Free |
+| Evaluator | OpenAI | `gpt-4.1` | Paid |
 
-1. **OpenAI**: Uses the `gpt-4.1-mini` model to generate the first initial response.
-2. **OpenRouter**: Uses the `nvidia/nemotron-3.5-super-vl:free` model to generate the second initial response.
-3. **OpenAI Evaluator**: Uses the `gpt-4.1` model as the expert evaluator to synthesize the final answer.
+## How to Run
 
-## Self-Consistency Flow Implementation
+You need [Node.js](https://nodejs.org) 20 or newer, an [OpenAI API key](https://platform.openai.com/api-keys) with credits, and an [OpenRouter API key](https://openrouter.ai/keys).
 
-The self-consistency and evaluation flow is implemented as follows:
+### 1. Clone the repository
 
-1. **Parallel Execution**: The user's question is sent to both OpenAI and OpenRouter simultaneously using `Promise.allSettled`. This ensures both requests run in parallel, reducing overall latency.
-2. **Error Handling**: If a request to one of the models fails, it gracefully handles the error, providing a fallback message indicating the failure.
-3. **Evaluation Prompting**: The responses from both models (or their failure messages) are passed to an evaluator function (`evaluateResponses`). 
-4. **Synthesis**: The evaluator function sends a specialized prompt to `gpt-4.1`. This prompt instructs the model to act as an expert evaluator, compare the two initial responses, identify their strengths and weaknesses, and output ONE new, organized response that combines the best parts of both without simply copying them.
-
-## How to Run the Project
-
-Follow these steps to set up and run the CLI application locally:
-
-### 1. Clone the Repository
 ```bash
 git clone https://github.com/Amitkhandelwal001/Multi-LLM-Orchestration.git
 cd Multi-LLM-Orchestration
 ```
 
-### 2. Install Dependencies
+### 2. Install dependencies
+
 ```bash
 npm install
 ```
 
-### 3. Configure Environment Variables
-Create a `.env` file in the root of your project and add your API keys:
+### 3. Add your API keys
+
+Create a file named `.env` in the project folder:
+
 ```env
 OPENAI_API_KEY=your_openai_api_key_here
 OPENROUTER_API_KEY=your_openrouter_api_key_here
 ```
 
-### 4. Run the Application
-You can start the CLI using:
+`.env` is in `.gitignore`, so Git will not commit it. Never share your keys.
+
+### 4. Start the app
+
 ```bash
 npm start
 ```
-Or, if you are developing and want it to restart automatically on changes:
-```bash
-npm run dev
-```
+
+Type your question and press **Enter**. The app answers one question and then exits, so run it again for the next one. The final answer usually takes about 30 seconds, and longer when the free model is busy.
+
+While developing, use `npm run dev` to restart the app when the code changes.
+
+## How It Works
+
+1. **Check the limits**: empty questions, questions that are too long, and questions over the daily limit are rejected before any API is called.
+2. **Ask both models**: `index.js` sends the question to OpenAI and OpenRouter at the same time.
+3. **Handle failures**: if one model fails, the app shows why and continues with the other answer. If both fail, it stops.
+4. **Combine the answers**: `gpt-4.1` weighs the strengths and weaknesses of the answers and writes one organized final answer. If only one model responded, it improves that answer instead.
 
 ## Spending Limits
 
-To protect your OpenAI credits, the app limits the number of questions per day, the question length, and the length of each OpenAI answer. You can change the numbers in `services/limits.js`. The daily count is stored in `.usage.json` on your machine, so it does not cover other uses of the same API key.
+Change these numbers in [`services/limits.js`](./services/limits.js):
+
+| Setting | Default | What it limits |
+|---|---|---|
+| `questionsPerDay` | 20 | Questions per day |
+| `questionChars` | 2,000 | Characters in a question |
+| `answerTokens` | 800 | Tokens in the first OpenAI answer |
+| `finalAnswerTokens` | 1,500 | Tokens in the final answer |
+| `evaluatorInputChars` | 8,000 | Characters of each answer sent to the evaluator |
+
+The daily count is kept in `.usage.json` on your computer. It covers only this app, so also set a budget in your [OpenAI account](https://platform.openai.com/settings/organization/limits) if you use the same key elsewhere.
+
+## Project Structure
+
+```text
+├── index.js                    # Command-line interface and main flow
+├── web/                        # Chat website (Next.js)
+├── services/
+│   ├── openai.js               # First answer (OpenAI)
+│   ├── openrouter.js           # Second answer (OpenRouter)
+│   ├── open-ai-evaluator.js    # Final combined answer
+│   └── limits.js               # Spending limits
+└── screenshots/
+```
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| `No response within 45 seconds` | The free model is busy. Try again later, or change the model in `services/openrouter.js`. |
+| `401` | The API key is wrong. Check `.env`. |
+| `Missing credentials` or an `apiKey` error at startup | A key is missing. Add both keys to `.env`. |
+| `402` from OpenRouter | The account does not have enough credits. Use a model ending in `:free`, and make sure the balance is not negative. |
+| `429` | You reached a rate limit, or OpenAI credits have run out. Wait and retry, or check your account. |
+| `Daily limit of 20 questions reached` | Try again tomorrow, or raise `questionsPerDay`. |
 
 ## Screenshots
 
-### Initial Responses (OpenAI & OpenRouter)
-![Initial Responses](./screenshots/cli_output_1.png)
+These were taken with an earlier version, so the OpenRouter model and some messages differ.
 
-### Final Synthesized Answer (Evaluator)
-![Final Synthesized Answer](./screenshots/cli_output_2.png)
+### Initial responses
 
+![Answers from OpenAI and OpenRouter](./screenshots/cli_output_1.png)
+
+### Final synthesized answer
+
+![Final answer from the evaluator](./screenshots/cli_output_2.png)
