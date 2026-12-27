@@ -2,6 +2,8 @@
 
 Ask two AI models the same question and get one better answer. OpenAI and Nemotron answer side by side, then a third model combines their best points.
 
+**[Try the live website](https://multi-llm-green.vercel.app)** (free, sign-in needed, 5 questions a day)
+
 Use it as a **chat website** or as a **command-line app**.
 
 ![Start page with the two agents](./screenshots/web_start.jpg)
