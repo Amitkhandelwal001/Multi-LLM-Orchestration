@@ -1,20 +1,37 @@
-import { UserButton } from "@clerk/nextjs";
-import { Chat } from "@/components/chat";
-import { clerkEnabled, requireUserId } from "@/lib/auth";
-import { getStore } from "@/lib/store";
+import Link from "next/link";
+import { FacePair } from "@/components/face";
+import { Hero } from "@/components/hero";
 
-export const dynamic = "force-dynamic";
-
-export default async function Page() {
-  const userId = await requireUserId();
-  const store = getStore();
-  const [conversations, remaining] = await Promise.all([store.listConversations(userId), store.questionsLeft(userId)]);
-
+export default function Page() {
   return (
-    <Chat
-      initialConversations={conversations}
-      initialRemaining={remaining}
-      account={clerkEnabled ? <UserButton showName /> : <span className="preview-note">Local preview, no login</span>}
-    />
+    <main className="landing">
+      <div className="stage">
+        <p className="bubble openai">Hi! Ask us anything.</p>
+        <p className="bubble nemotron">We&rsquo;ll both think about it.</p>
+        <Hero />
+      </div>
+
+      <h1>Two AIs, one better answer</h1>
+      <p className="intro">
+        Every AI model has its own strengths and blind spots. Multi-LLM means asking more than one: OpenAI and Nemotron
+        answer your question side by side, then a third model combines their best points.
+      </p>
+
+      {/* Signed-out visitors go through sign-in first */}
+      <Link className="start" href="/chat" prefetch={false}>
+        Start chatting
+      </Link>
+
+      <ol className="steps">
+        <li>You ask once</li>
+        <li>
+          <FacePair />
+          Both agents answer
+        </li>
+        <li>
+          You get one combined answer
+        </li>
+      </ol>
+    </main>
   );
 }

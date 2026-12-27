@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { memo, type ReactNode } from "react";
 import type { Conversation } from "@/lib/agents";
 import { FacePair } from "./face";
@@ -15,10 +16,10 @@ type Props = {
 export const Sidebar = memo(function Sidebar({ conversations, activeId, open, account, onNew, onOpen, onDelete }: Props) {
   return (
     <aside className="sidebar" id="sidebar" data-open={open || undefined}>
-      <p className="brand">
+      <Link className="brand" href="/">
         <FacePair />
         Two agents
-      </p>
+      </Link>
       <button type="button" className="new-chat" onClick={onNew}>
         New chat
       </button>

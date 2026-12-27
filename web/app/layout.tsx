@@ -16,7 +16,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={figtree.variable}>
       <body>
         {clerkEnabled ? (
-          <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up">
+          <ClerkProvider
+            signInUrl="/sign-in"
+            signUpUrl="/sign-up"
+            signInFallbackRedirectUrl="/chat"
+            signUpFallbackRedirectUrl="/chat"
+          >
             {children}
           </ClerkProvider>
         ) : (
