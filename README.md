@@ -24,14 +24,24 @@ Use it as a **chat website** or as a **command-line app**.
 
 ```mermaid
 flowchart TD
-    A[Your question] --> B{Within the daily limit?}
-    B -- No --> X[Show a message]
-    B -- Yes --> C[OpenAI<br/>gpt-4.1-mini]
-    B -- Yes --> D[OpenRouter<br/>Nemotron 3.5 Super VL, free]
-    C --> E[Evaluator<br/>gpt-4.1]
-    D --> E
-    E --> F[One combined answer]
+    U([You]) --> P["Start page and chat screen<br/>Next.js + React"]
+    P -->|"1. Sign in"| K["Clerk<br/>login"]
+    P -->|"2. Send question"| A["Chat API<br/>Next.js server"]
+    A <-->|"3. Check limit, load last 5 questions"| S[("Supabase<br/>chats and daily limits")]
+    A -->|"4. Ask both at once"| O["OpenAI<br/>gpt-4.1-mini"]
+    A -->|"4. Ask both at once"| N["OpenRouter<br/>Nemotron 3.5, free"]
+    O -->|"answer"| E["Evaluator<br/>OpenAI gpt-4.1"]
+    N -->|"answer"| E
+    E -->|"5. Combined answer"| R["Shown live on screen<br/>and saved in Supabase"]
 ```
+
+1. **Sign in:** Clerk confirms who you are. The server checks this again on every request.
+2. **Send:** the chat screen sends your question to the server. API keys stay on the server.
+3. **Check:** Supabase stores the daily count and your earlier chats, so the agents can follow the conversation.
+4. **Ask:** both agents work at the same time, and their text appears on screen as it is written.
+5. **Combine:** the evaluator merges both answers. Then the question, all answers and their times are saved.
+
+The command-line app follows the same path without login or saved chats, and keeps its daily count in a local file.
 
 | Role | Provider | Model | Cost |
 |---|---|---|---|
