@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { FacePair } from "@/components/face";
 import { Hero } from "@/components/hero";
+import { Learned } from "@/components/learned";
 
 export default function Page() {
   return (
     <main className="landing">
+      <Learned />
+
       <div className="stage">
         <p className="bubble openai">Hi! Ask us anything.</p>
         <p className="bubble nemotron">We&rsquo;ll both think about it.</p>

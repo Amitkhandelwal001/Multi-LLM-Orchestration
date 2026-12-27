@@ -125,7 +125,7 @@ main { display: flex; flex-direction: column; height: 100dvh; }
 .starters li:nth-child(3) button:hover { border-color: var(--nemotron); }
 
 /* Start page: one bright look in both themes */
-.landing { --openai: #ff7a4d; --nemotron: #2fa8a0; color-scheme: light; display: grid; place-items: center; align-content: center; gap: 20px; height: auto; min-height: 100dvh; padding: 32px max(5vw, 20px); overflow: clip; background: #ffc83d; color: #1b1d22; text-align: center; }
+.landing { position: relative; --openai: #ff7a4d; --nemotron: #2fa8a0; color-scheme: light; display: grid; place-items: center; align-content: center; gap: 20px; height: auto; min-height: 100dvh; padding: 32px max(5vw, 20px); overflow: clip; background: #ffc83d; color: #1b1d22; text-align: center; }
 .stage { position: relative; width: min(620px, 100%); padding-top: 72px; }
 .landing .hero { width: max-content; margin-inline: auto; }
 .landing .hero::before, .landing .hero::after { display: none; }
@@ -144,6 +144,19 @@ main { display: flex; flex-direction: column; height: 100dvh; }
 .steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; font-weight: 600; }
 .steps li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 18px; border-radius: 16px; background: #fff6; }
 .steps .face { --size: 24px; }
+
+/* What I learned */
+.learned-open { position: absolute; top: 20px; right: 20px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 14px; background: #fff; font-size: 15px; font-weight: 600; transition: transform 0.15s; }
+.learned-open:hover { transform: translateY(-2px) rotate(-1.5deg); }
+.learned { width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 28px; border: 0; border-radius: 24px; background: #fff; color: #1b1d22; text-align: start; overflow-y: auto; }
+.learned:popover-open { animation: pop 0.3s ease-out; }
+.learned::backdrop { background: #1b1d2299; }
+.learned h2 { margin: 0 0 18px; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.learned ul { display: grid; gap: 12px; padding: 0; list-style: none; }
+.learned li { position: relative; padding-inline-start: 26px; }
+.learned li::before { content: ""; position: absolute; top: 6px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--openai); }
+.learned li:nth-child(even)::before { border-radius: 32%; background: var(--nemotron); }
+.learned-close { min-height: 44px; margin-top: 22px; padding: 0 22px; border-radius: 14px; background: #1b1d22; color: #fff; font-weight: 600; }
 
 /* Turns */
 .turn { display: grid; gap: 16px; padding-bottom: 40px; }
@@ -236,6 +249,8 @@ main { display: flex; flex-direction: column; height: 100dvh; }
   .dock { padding: 8px 12px 12px; }
 }
 @media (max-width: 640px) {
+  .landing { padding-top: 84px; }
+  .learned { padding: 22px 20px; }
   .stage { padding-top: 116px; }
   .bubble { font-size: 15px; }
   .bubble.nemotron { top: 56px; }
