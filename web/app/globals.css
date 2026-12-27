@@ -151,8 +151,8 @@ main { display: flex; flex-direction: column; height: 100dvh; }
 .learned { width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 28px; border: 0; border-radius: 24px; background: #fff; color: #1b1d22; text-align: start; overflow-y: auto; }
 .learned:popover-open { animation: pop 0.3s ease-out; }
 .learned::backdrop { background: #1b1d2299; }
-.learned h2 { margin: 0 0 18px; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
-.learned ul { display: grid; gap: 12px; padding: 0; list-style: none; }
+.learned h2 { margin: 0 0 6px; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.learned ul { display: grid; gap: 10px; margin-top: 14px; padding: 0; list-style: none; }
 .learned li { position: relative; padding-inline-start: 26px; }
 .learned li::before { content: ""; position: absolute; top: 6px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--openai); }
 .learned li:nth-child(even)::before { border-radius: 32%; background: var(--nemotron); }

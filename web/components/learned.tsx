@@ -1,11 +1,12 @@
 const LESSONS = [
-  ["Two AIs are better than one.", "Each model misses something. Combining their answers gives a fuller one."],
-  ["Asking together saves time.", "Both models work at the same moment, so nobody waits in line."],
-  ["AI can be slow or fail.", "A time limit and a clear error message keep the app working."],
-  ["AI does not remember by itself.", "The app has to send the earlier messages again with each question."],
-  ["Every answer costs money.", "Daily limits and shorter answers stop the credits from running out."],
-  ["Keys must stay secret.", "API keys live on the server, never in the browser or on GitHub."],
-  ["A real app needs more than AI.", "I used Clerk for login and Supabase to save the chats."],
+  ["Multi-LLM:", "how to ask two AI models the same question and combine their answers with a third."],
+  ["Running things in parallel:", "how to call both models at the same time, so the user waits less."],
+  ["Setting limits:", "how to cap daily questions and answer length, so my API credits do not run out."],
+  ["Handling errors:", "how to keep the app working when one model is slow or fails."],
+  ["Chat memory:", "how to save chats in Supabase and send earlier messages back to the AI."],
+  ["Login:", "how to add sign-in with Clerk, so everyone sees only their own chats."],
+  ["Keeping keys safe:", "how to keep API keys on the server, away from the browser and GitHub."],
+  ["Live answers:", "how to show text as it is written, with a timer and animations."],
 ];
 
 /** A small button that opens the list. The browser's own popover does the work, so no script is needed. */
@@ -21,6 +22,7 @@ export function Learned() {
 
       <section id="learned" className="learned" popover="auto" aria-labelledby="learned-title">
         <h2 id="learned-title">What I learned from this project</h2>
+        <p>While building this, I learned:</p>
         <ul>
           {LESSONS.map(([title, detail]) => (
             <li key={title}>
