@@ -31,6 +31,8 @@ ${responses}
 Your task:
 
 ${task}
+
+Keep the answer under ${LIMITS.answerWords} words.
 `;
 
         const response = await openai.chat.completions.create({

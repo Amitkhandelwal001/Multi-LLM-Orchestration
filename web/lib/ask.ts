@@ -22,6 +22,8 @@ const PROVIDERS = {
   final: { client: getOpenAI, model: "gpt-4.1", max_completion_tokens: LIMITS.finalAnswerTokens },
 } satisfies Record<Source, unknown>;
 
+const KEEP_SHORT = `Keep the answer under ${LIMITS.answerWords} words.`;
+
 type StreamOptions = { signal: AbortSignal; onText: (text: string) => void };
 
 /** Streams one model's answer. Never throws: failures are returned as `error`. */
@@ -91,7 +93,11 @@ function memory(history: Turn[]): ChatCompletionMessageParam[] {
 }
 
 export const askAgent = (agent: AgentId, question: string, history: Turn[], options: StreamOptions) =>
-  streamAnswer(agent, [...memory(history), { role: "user", content: question }], options);
+  streamAnswer(
+    agent,
+    [{ role: "system", content: KEEP_SHORT }, ...memory(history), { role: "user", content: question }],
+    options,
+  );
 
 /** Combines the agents' answers into one. */
 export function combine(question: string, answers: { agent: AgentId; text: string }[], options: StreamOptions) {
@@ -108,7 +114,8 @@ export function combine(question: string, answers: { agent: AgentId; text: strin
           "You merge answers from different AI models into one. Weigh the strengths and weaknesses of each, " +
           "fix mistakes, and write one organised answer that combines the best parts. Do not copy one answer, " +
           "do not mention the models or the comparison, and return only the final answer. The question may refer " +
-          "to an earlier conversation that the models could see.",
+          "to an earlier conversation that the models could see. " +
+          KEEP_SHORT,
       },
       { role: "user", content: `<question>\n${question}\n</question>\n\n${responses}` },
     ],

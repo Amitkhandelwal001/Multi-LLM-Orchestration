@@ -12,7 +12,7 @@ Use it as a **chat website** or as a **command-line app**.
 - **One combined answer**: an evaluator model weighs both answers and merges them.
 - **Your choice of agent**: ask both, only OpenAI, or only Nemotron (website).
 - **Live thinking timer**: see how long each agent takes (website).
-- **Login and saved chats**: agents remember the last 5 questions of the open chat (website).
+- **Login and saved chats**: agents remember the last 3 questions of the open chat (website).
 - **Keeps working when a model fails**: you see what went wrong and still get the other answer.
 - **Spending limits**: daily question and answer length limits protect your OpenAI credits.
 
@@ -27,7 +27,7 @@ flowchart TD
     U([You]) --> P["Start page and chat screen<br/>Next.js + React"]
     P -->|"1. Sign in"| K["Clerk<br/>login"]
     P -->|"2. Send question"| A["Chat API<br/>Next.js server"]
-    A <-->|"3. Check limit, load last 5 questions"| S[("Supabase<br/>chats and daily limits")]
+    A <-->|"3. Check limit, load last 3 questions"| S[("Supabase<br/>chats and daily limits")]
     A -->|"4. Ask both at once"| O["OpenAI<br/>gpt-4.1-mini"]
     A -->|"4. Ask both at once"| N["OpenRouter<br/>Nemotron 3.5, free"]
     O -->|"answer"| E["Evaluator<br/>OpenAI gpt-4.1"]
@@ -97,10 +97,11 @@ Type a question and press **Enter**. The app answers one question and exits. Whi
 
 | Limit | Website | Command line |
 |---|---|---|
-| Questions per day | 20 per user, 200 for everyone | 20 |
+| Questions per day | 5 per user, 15 for everyone | 10 |
 | Question length | 2,000 characters | 2,000 characters |
-| First OpenAI answer | 800 tokens | 800 tokens |
-| Combined answer | 1,500 tokens | 1,500 tokens |
+| First OpenAI answer | 500 tokens | 500 tokens |
+| Combined answer | 800 tokens | 800 tokens |
+| Length asked of every model | 200 words | 200 words |
 | Wait for a silent agent | 45 seconds | 45 seconds (60 for OpenAI) |
 
 Change them in [`web/lib/limits.ts`](./web/lib/limits.ts) and [`services/limits.js`](./services/limits.js). The website's question length is in [`web/lib/agents.ts`](./web/lib/agents.ts).

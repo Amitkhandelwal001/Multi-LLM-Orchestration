@@ -2,11 +2,12 @@ import fs from "fs";
 
 // Change these numbers to spend more or less on OpenAI
 export const LIMITS = {
-    questionsPerDay: 20,
+    questionsPerDay: 10,
     questionChars: 2000,
-    answerTokens: 800, // gpt-4.1-mini, first answer
-    finalAnswerTokens: 1500, // gpt-4.1, final answer (the expensive one)
-    evaluatorInputChars: 8000, // per model answer sent to gpt-4.1
+    answerTokens: 500, // gpt-4.1-mini, first answer
+    finalAnswerTokens: 800, // gpt-4.1, final answer (the expensive one)
+    answerWords: 200, // asked of every model, so answers end before the token limit
+    evaluatorInputChars: 4000, // per model answer sent to gpt-4.1
 };
 
 const USAGE_FILE = new URL("../.usage.json", import.meta.url);
