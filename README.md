@@ -1,131 +1,124 @@
 # Multi-LLM Orchestration
 
-A command-line app that asks two Large Language Models (LLMs) the same question, then uses a third model to combine their answers into one better answer.
+Ask two AI models the same question and get one better answer. OpenAI and Nemotron answer side by side, then a third model combines their best points.
+
+Use it as a **chat website** or as a **command-line app**.
+
+![Start page with the two agents](./screenshots/web_start.jpg)
 
 ## Features
 
-- **Two models in parallel**: each answer is printed as soon as it arrives.
-- **One combined answer**: an evaluator model compares both answers and merges the best parts.
-- **Keeps working when a model fails**: the real error is shown, and the final answer uses the model that did respond.
-- **No endless waiting**: OpenRouter gets 45 seconds to respond.
+- **Two agents at once**: both answer in parallel, and the text appears as it is written.
+- **One combined answer**: an evaluator model weighs both answers and merges them.
+- **Your choice of agent**: ask both, only OpenAI, or only Nemotron (website).
+- **Live thinking timer**: see how long each agent takes (website).
+- **Login and saved chats**: agents remember the last 5 questions of the open chat (website).
+- **Keeps working when a model fails**: you see what went wrong and still get the other answer.
 - **Spending limits**: daily question and answer length limits protect your OpenAI credits.
 
-## Architecture
+| Agents thinking | Combined answer |
+|---|---|
+| ![Agents thinking with live timers](./screenshots/web_thinking.jpg) | ![Two answers and one combined answer](./screenshots/web_answer.jpg) |
+
+## How It Works
 
 ```mermaid
 flowchart TD
-    A[Your question] --> B{Within the limits?}
-    B -- No --> X[Show a message and exit]
+    A[Your question] --> B{Within the daily limit?}
+    B -- No --> X[Show a message]
     B -- Yes --> C[OpenAI<br/>gpt-4.1-mini]
     B -- Yes --> D[OpenRouter<br/>Nemotron 3.5 Super VL, free]
-    C --> E[OpenAI evaluator<br/>gpt-4.1]
+    C --> E[Evaluator<br/>gpt-4.1]
     D --> E
-    E --> F[Final synthesized answer]
+    E --> F[One combined answer]
 ```
-
-## Web App
-
-There is also a chat website with login, saved chats and a choice of one or both agents. See [`web/README.md`](./web/README.md).
-
-## Models Used
 
 | Role | Provider | Model | Cost |
 |---|---|---|---|
 | First answer | OpenAI | `gpt-4.1-mini` | Paid |
-| Second answer | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` | Free |
+| Second answer | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` | Free, with daily limits |
 | Evaluator | OpenAI | `gpt-4.1` | Paid |
 
-## How to Run
+On the website, the evaluator runs only when both agents answered. If you pick one agent, there is nothing to combine.
 
-You need [Node.js](https://nodejs.org) 20 or newer, an [OpenAI API key](https://platform.openai.com/api-keys) with credits, and an [OpenRouter API key](https://openrouter.ai/keys).
+## Setup
 
-### 1. Clone the repository
+You need [Node.js](https://nodejs.org) 20.9 or newer, an [OpenAI API key](https://platform.openai.com/api-keys) with credits, and an [OpenRouter API key](https://openrouter.ai/keys).
 
 ```bash
 git clone https://github.com/Amitkhandelwal001/Multi-LLM-Orchestration.git
 cd Multi-LLM-Orchestration
+cp .env.example .env
 ```
 
-### 2. Install dependencies
+Open `.env` and add your keys. Both apps read this one file:
+
+| Variable | Needed for |
+|---|---|
+| `OPENAI_API_KEY` | Both apps |
+| `OPENROUTER_API_KEY` | Both apps |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Website login |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Website chat history |
+
+Git ignores `.env`. Never put real keys in `.env.example` or share them.
+
+### Run the website
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open <http://localhost:3000>. Without the Clerk and Supabase keys it still runs on your computer as a preview, with no login and no saved chats. To set those up, see [`web/README.md`](./web/README.md).
+
+### Run the command-line app
+
+From the project folder:
 
 ```bash
 npm install
-```
-
-### 3. Add your API keys
-
-Create a file named `.env` in the project folder:
-
-```env
-OPENAI_API_KEY=your_openai_api_key_here
-OPENROUTER_API_KEY=your_openrouter_api_key_here
-```
-
-`.env` is in `.gitignore`, so Git will not commit it. Never share your keys.
-
-### 4. Start the app
-
-```bash
 npm start
 ```
 
-Type your question and press **Enter**. The app answers one question and then exits, so run it again for the next one. The final answer usually takes about 30 seconds, and longer when the free model is busy.
+Type a question and press **Enter**. The app answers one question and exits. While developing, `npm run dev` restarts it when the code changes.
 
-While developing, use `npm run dev` to restart the app when the code changes.
+## Limits
 
-## How It Works
-
-1. **Check the limits**: empty questions, questions that are too long, and questions over the daily limit are rejected before any API is called.
-2. **Ask both models**: `index.js` sends the question to OpenAI and OpenRouter at the same time.
-3. **Handle failures**: if one model fails, the app shows why and continues with the other answer. If both fail, it stops.
-4. **Combine the answers**: `gpt-4.1` weighs the strengths and weaknesses of the answers and writes one organized final answer. If only one model responded, it improves that answer instead.
-
-## Spending Limits
-
-Change these numbers in [`services/limits.js`](./services/limits.js):
-
-| Setting | Default | What it limits |
+| Limit | Website | Command line |
 |---|---|---|
-| `questionsPerDay` | 20 | Questions per day |
-| `questionChars` | 2,000 | Characters in a question |
-| `answerTokens` | 800 | Tokens in the first OpenAI answer |
-| `finalAnswerTokens` | 1,500 | Tokens in the final answer |
-| `evaluatorInputChars` | 8,000 | Characters of each answer sent to the evaluator |
+| Questions per day | 20 per user, 200 for everyone | 20 |
+| Question length | 2,000 characters | 2,000 characters |
+| First OpenAI answer | 800 tokens | 800 tokens |
+| Combined answer | 1,500 tokens | 1,500 tokens |
+| Wait for a silent agent | 45 seconds | 45 seconds (60 for OpenAI) |
 
-The daily count is kept in `.usage.json` on your computer. It covers only this app, so also set a budget in your [OpenAI account](https://platform.openai.com/settings/organization/limits) if you use the same key elsewhere.
+Change them in [`web/lib/limits.ts`](./web/lib/limits.ts) and [`services/limits.js`](./services/limits.js). The website's question length is in [`web/lib/agents.ts`](./web/lib/agents.ts).
+
+The two apps count questions separately, and neither sees other uses of the same key. Also set a budget in your [OpenAI account](https://platform.openai.com/settings/organization/limits).
 
 ## Project Structure
 
 ```text
-├── index.js                    # Command-line interface and main flow
-├── web/                        # Chat website (Next.js)
-├── services/
-│   ├── openai.js               # First answer (OpenAI)
-│   ├── openrouter.js           # Second answer (OpenRouter)
-│   ├── open-ai-evaluator.js    # Final combined answer
-│   └── limits.js               # Spending limits
-└── screenshots/
+├── index.js              # Command-line app
+├── services/             # Its models, API clients and limits
+├── web/                  # Website (Next.js, Clerk, Supabase)
+│   ├── app/              # Pages and API routes
+│   ├── components/       # Chat screen and animated agents
+│   ├── lib/              # Models, limits, login and storage
+│   └── supabase/         # Database schema
+├── screenshots/
+└── .env.example          # Template for your keys
 ```
 
 ## Troubleshooting
 
-| Message | What to do |
+| Problem | What to do |
 |---|---|
-| `No response within 45 seconds` | The free model is busy. Try again later, or change the model in `services/openrouter.js`. |
-| `401` | The API key is wrong. Check `.env`. |
-| `Missing credentials` or an `apiKey` error at startup | A key is missing. Add both keys to `.env`. |
-| `402` from OpenRouter | The account does not have enough credits. Use a model ending in `:free`, and make sure the balance is not negative. |
-| `429` | You reached a rate limit, or OpenAI credits have run out. Wait and retry, or check your account. |
-| `Daily limit of 20 questions reached` | Try again tomorrow, or raise `questionsPerDay`. |
-
-## Screenshots
-
-These were taken with an earlier version, so the OpenRouter model and some messages differ.
-
-### Initial responses
-
-![Answers from OpenAI and OpenRouter](./screenshots/cli_output_1.png)
-
-### Final synthesized answer
-
-![Final answer from the evaluator](./screenshots/cli_output_2.png)
+| An agent took too long, or `No response within 45 seconds` | The free model is busy. Try again later. |
+| `401` | An API key is wrong. Check `.env`. |
+| `Missing credentials` at startup | A key is missing from `.env`. |
+| `402` from OpenRouter | Your credit balance is too low or negative. |
+| `429`, or "The agent is busy" | A rate limit was reached, or OpenAI credits ran out. Check your account. |
+| Website chats disappear after a restart | `SUPABASE_URL` or `SUPABASE_SECRET_KEY` is missing. |
+| Changes to `.env` have no effect | Restart the app. |

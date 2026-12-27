@@ -1,6 +1,6 @@
 # Two agents: web app
 
-A chat app that asks OpenAI and Nemotron the same question and combines their answers. You can also pick a single agent.
+A chat app that asks OpenAI and Nemotron the same question and combines their answers. You can also pick a single agent. For an overview of the project, see the [main README](../README.md).
 
 ## Run it
 
@@ -30,8 +30,10 @@ The Supabase secret key gives full database access. Never put it in browser code
 | Limits and memory length | `lib/limits.ts` |
 | Login checks | `lib/auth.ts` |
 | Chat storage | `lib/store/` |
-| Screen | `components/` |
+| Start page (public) | `app/page.tsx` |
+| Chat and login pages | `app/(app)/` |
+| Chat screen and animated agents | `components/` |
 
 - **Memory:** every chat is saved, and the agents see the last 5 questions and answers of the open chat.
 - **Limits:** 20 questions per user per day and 200 for all users together. Days change at midnight UTC.
-- **Deploying:** set the root folder to `web` and add the same variables in your host's settings.
+- **Deploying:** set the root folder to `web` and add the same variables in your host's settings. For real users, create a production instance in Clerk and use its keys.
