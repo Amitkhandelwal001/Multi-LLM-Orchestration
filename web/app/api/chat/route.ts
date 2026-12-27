@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   agentsFor,
   MAX_QUESTION_CHARS,
@@ -43,9 +44,10 @@ export async function POST(request: Request) {
   const remaining = await store.useQuestion(userId);
   if (remaining === null) return fail(429, "Daily question limit reached. Try again tomorrow.");
 
-  const conversation = input.conversationId
-    ? { id: input.conversationId, title: "" }
-    : await store.createConversation(userId, question.slice(0, 60));
+  const conversation = { id: input.conversationId ?? randomUUID(), title: question.slice(0, 60) };
+  // Created while the agents work, so they start sooner. A failure is handled when the turn is saved.
+  const created = input.conversationId ? undefined : store.createConversation(userId, conversation);
+  created?.catch(() => {});
 
   const closed = new AbortController();
   const signal = AbortSignal.any([request.signal, closed.signal]);
@@ -80,6 +82,7 @@ export async function POST(request: Request) {
       }
 
       try {
+        await created;
         await store.saveTurn(userId, conversation.id, { question, mode, answers });
       } catch (error) {
         console.error("Could not save the turn", error);

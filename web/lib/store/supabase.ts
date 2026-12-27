@@ -20,14 +20,8 @@ export function createSupabaseStore(url: string, secretKey: string): Store {
       return data as Conversation[];
     },
 
-    async createConversation(userId, title) {
-      const { data } = await db
-        .from("conversations")
-        .insert({ user_id: userId, title })
-        .select("id, title")
-        .single()
-        .throwOnError();
-      return data as Conversation;
+    async createConversation(userId, { id, title }) {
+      await db.from("conversations").insert({ id, title, user_id: userId }).throwOnError();
     },
 
     async deleteConversation(userId, id) {

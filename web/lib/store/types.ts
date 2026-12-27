@@ -3,7 +3,7 @@ import type { Conversation, Turn } from "../agents";
 /** Every method takes the signed-in user's id, so no one can reach another user's chats. */
 export interface Store {
   listConversations(userId: string): Promise<Conversation[]>;
-  createConversation(userId: string, title: string): Promise<Conversation>;
+  createConversation(userId: string, conversation: Conversation): Promise<void>;
   deleteConversation(userId: string, id: string): Promise<void>;
   /** Latest turns, oldest first. Empty if the chat is missing or belongs to someone else. */
   getTurns(userId: string, conversationId: string, limit: number): Promise<Turn[]>;

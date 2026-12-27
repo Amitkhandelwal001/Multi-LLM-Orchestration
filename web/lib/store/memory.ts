@@ -23,10 +23,8 @@ export function createMemoryStore(): Store {
         .map(({ id, title }) => ({ id, title }))
         .reverse();
     },
-    async createConversation(userId, title) {
-      const chat = { id: randomUUID(), title, userId, turns: [] };
-      chats.set(chat.id, chat);
-      return { id: chat.id, title };
+    async createConversation(userId, { id, title }) {
+      chats.set(id, { id, title, userId, turns: [] });
     },
     async deleteConversation(userId, id) {
       if (owned(userId, id)) chats.delete(id);

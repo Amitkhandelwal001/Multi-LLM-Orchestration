@@ -1,6 +1,4 @@
-import { memo, useEffect, useState } from "react";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { lazy, memo, Suspense, useDeferredValue, useEffect, useState } from "react";
 import { AGENTS, agentsFor, type Answer, type Answers, type Source, type Turn } from "@/lib/agents";
 import { Face, FacePair, type Mood } from "./face";
 
@@ -9,15 +7,21 @@ export type LiveTurn = Turn & {
   pending?: Source[];
 };
 
-const plugins = [remarkGfm];
+// Loaded separately, so the first screen opens faster
+export const loadMarkdown = () => import("./markdown");
+const MarkdownText = memo(lazy(loadMarkdown));
 
-const AnswerText = memo(function AnswerText({ text }: { text: string }) {
+function AnswerText({ text }: { text: string }) {
+  // Formatting a long answer is slow: while it streams, let typing and scrolling go first
+  const deferred = useDeferredValue(text);
   return (
     <div className="prose">
-      <Markdown remarkPlugins={plugins}>{text}</Markdown>
+      <Suspense fallback={<p>{text}</p>}>
+        <MarkdownText text={deferred} />
+      </Suspense>
     </div>
   );
-});
+}
 
 const formatTime = (ms: number) =>
   ms < 60_000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.floor(ms / 60_000)}m ${Math.floor((ms % 60_000) / 1000)}s`;

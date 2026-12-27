@@ -5,7 +5,7 @@ import { agentsFor, type ChatEvent, type Conversation, type Mode, type Turn } fr
 import { readNdjson } from "@/lib/ndjson";
 import { Composer } from "./composer";
 import { Sidebar } from "./sidebar";
-import { TurnView, type LiveTurn } from "./turn";
+import { loadMarkdown, TurnView, type LiveTurn } from "./turn";
 import { Welcome } from "./welcome";
 
 const OFFLINE = "Could not reach the server. Check your connection and try again.";
@@ -44,6 +44,8 @@ export function Chat({ initialConversations, initialRemaining, account }: Props)
   const [menuOpen, setMenuOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const request = useRef<AbortController>(undefined);
+
+  useEffect(() => void loadMarkdown(), []); // ready before the first answer
 
   const lastTurnId = turns.at(-1)?.id;
   useEffect(() => {
