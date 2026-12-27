@@ -1,4 +1,20 @@
+# Packages
 node_modules/
+
+# Keys (only the empty template is shared)
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local data and logs
 .usage.json
+*.log
+
+# Computer and tool files
+.DS_Store
 .claude/
+.vscode/
+.idea/
+AGENTS.md
