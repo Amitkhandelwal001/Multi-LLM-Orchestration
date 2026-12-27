@@ -9,7 +9,7 @@ export type AgentId = keyof typeof AGENTS;
 export type Mode = "both" | AgentId;
 export type Source = AgentId | "final";
 
-export const AGENT_IDS = Object.keys(AGENTS) as AgentId[];
+const AGENT_IDS = Object.keys(AGENTS) as AgentId[];
 export const MODES: Mode[] = ["both", ...AGENT_IDS];
 export const MAX_QUESTION_CHARS = 2000;
 
